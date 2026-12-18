@@ -1,15 +1,36 @@
 <script setup lang="ts">
+import InputText from 'primevue/inputtext'
 import Paginator from 'primevue/paginator'
-import { computed, watch } from 'vue'
+import Select from 'primevue/select'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { breedRepository, BreedCard, type PaginatedBreeds } from '@/entities/breed'
+import { groupRepository, type BreedGroup } from '@/entities/group'
 import { AsyncStateWrapper, PageHeader } from '@/shared/ui'
-import { useAsyncState } from '@/shared/lib'
+import { useAsyncState, useDebounce } from '@/shared/lib'
 
 const PAGE_SIZE = 12
 
 const route = useRoute()
 const router = useRouter()
+
+const searchInput = ref(String(route.query.search ?? ''))
+const selectedGroup = ref(String(route.query.group ?? ''))
+const selectedSort = ref(String(route.query.sort ?? ''))
+const groups = ref<BreedGroup[]>([])
+
+const groupOptions = computed(() => [
+    { label: 'Усі групи', value: '' },
+    ...groups.value.map((group) => ({ label: group.name, value: group.id })),
+])
+
+const sortOptions = [
+    { label: 'Без сортування', value: '' },
+    { label: 'Назва: А-Я', value: 'name-asc' },
+    { label: 'Назва: Я-А', value: 'name-desc' },
+    { label: 'Тривалість життя: за зростанням', value: 'life-asc' },
+    { label: 'Тривалість життя: за спаданням', value: 'life-desc' },
+]
 
 const currentPage = computed(() => {
   const page = Number(route.query.page)
@@ -32,7 +53,97 @@ watch(currentPage, (page) => {
 
 const breeds = computed(() => data.value?.items ?? [])
 const pagination = computed(() => data.value?.pagination)
-const isEmpty = computed(() => !loading.value && !error.value && breeds.value.length === 0)
+const debouncedSearch = useDebounce(searchInput)
+
+const filteredBreeds = computed(() => {
+    const search = debouncedSearch.value.trim().toLocaleLowerCase()
+    const result = breeds.value.filter((breed) => {
+        const matchesSearch = !search || breed.name.toLocaleLowerCase().includes(search)
+        const matchesGroup = !selectedGroup.value || breed.groupId === selectedGroup.value
+
+        return matchesSearch && matchesGroup
+    })
+
+    return [...result].sort((firstBreed, secondBreed) => {
+        switch (selectedSort.value) {
+            case 'name-asc':
+                return firstBreed.name.localeCompare(secondBreed.name)
+            case 'name-desc':
+                return secondBreed.name.localeCompare(firstBreed.name)
+            case 'life-asc':
+                return firstBreed.lifeSpan.min - secondBreed.lifeSpan.min
+            case 'life-desc':
+                return secondBreed.lifeSpan.min - firstBreed.lifeSpan.min
+            default:
+                return 0
+        }
+    })
+})
+
+const isEmpty = computed(() => !loading.value && !error.value && filteredBreeds.value.length === 0)
+
+function updateQuery(key: string, value: string): void {
+    const query = { ...route.query }
+
+    if (value) {
+        query[key] = value
+    } else {
+        delete query[key]
+    }
+
+    query.page = '1'
+    void router.push({ query })
+}
+
+watch(debouncedSearch, (value) => {
+    const currentSearch = String(route.query.search ?? '')
+    if (value !== currentSearch) {
+        updateQuery('search', value)
+    }
+})
+
+watch(selectedGroup, (value) => {
+    const currentGroup = String(route.query.group ?? '')
+    if (value !== currentGroup) {
+        updateQuery('group', value)
+    }
+})
+
+watch(selectedSort, (value) => {
+    const currentSort = String(route.query.sort ?? '')
+    if (value !== currentSort) {
+        updateQuery('sort', value)
+    }
+})
+
+watch(() => route.query.search, (value) => {
+    const search = String(value ?? '')
+    if (search !== searchInput.value) {
+        searchInput.value = search
+    }
+})
+
+watch(() => route.query.group, (value) => {
+    const group = String(value ?? '')
+    if (group !== selectedGroup.value) {
+        selectedGroup.value = group
+    }
+})
+
+watch(() => route.query.sort, (value) => {
+    const sort = String(value ?? '')
+    if (sort !== selectedSort.value) {
+        selectedSort.value = sort
+    }
+})
+
+async function loadGroups(): Promise<void> {
+    try {
+        groups.value = await groupRepository.getGroups()
+    } catch {
+        groups.value = []
+    }
+}
 
 function handlePageChange(event: { page: number }): void {
   const page = event.page + 1
@@ -48,6 +159,10 @@ function handlePageChange(event: { page: number }): void {
 function openBreedDetails(id: string): void {
   void router.push({ name: 'breed-details', params: { id } })
 }
+
+onMounted(() => {
+    void loadGroups()
+})
 </script>
 
 <template>
@@ -56,6 +171,57 @@ function openBreedDetails(id: string): void {
       title="Каталог порід"
       subtitle="Перегляньте доступні породи собак"
     />
+
+    <div class="mb-6 grid gap-4 md:grid-cols-3">
+      <div>
+        <label
+          class="mb-2 block text-sm font-medium"
+          for="breed-search"
+        >
+          Пошук за назвою
+        </label>
+        <InputText
+          id="breed-search"
+          v-model="searchInput"
+          class="w-full"
+          placeholder="Введіть назву породи"
+        />
+      </div>
+
+      <div>
+        <label
+          class="mb-2 block text-sm font-medium"
+          for="breed-group"
+        >
+          Група порід
+        </label>
+        <Select
+          id="breed-group"
+          v-model="selectedGroup"
+          class="w-full"
+          :options="groupOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </div>
+
+      <div>
+        <label
+          class="mb-2 block text-sm font-medium"
+          for="breed-sort"
+        >
+          Сортування
+        </label>
+        <Select
+          id="breed-sort"
+          v-model="selectedSort"
+          class="w-full"
+          :options="sortOptions"
+          option-label="label"
+          option-value="value"
+        />
+      </div>
+    </div>
 
     <AsyncStateWrapper
       :loading="loading"
@@ -67,7 +233,7 @@ function openBreedDetails(id: string): void {
     >
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <BreedCard
-          v-for="breed in breeds"
+          v-for="breed in filteredBreeds"
           :key="breed.id"
           :breed="breed"
           @select="openBreedDetails"
