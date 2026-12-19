@@ -8,6 +8,7 @@ import { breedRepository, BreedCard, type PaginatedBreeds } from '@/entities/bre
 import { groupRepository, type BreedGroup } from '@/entities/group'
 import { AsyncStateWrapper, PageHeader } from '@/shared/ui'
 import { useAsyncState, useDebounce } from '@/shared/lib'
+import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 
 const PAGE_SIZE = 12
 
@@ -237,7 +238,11 @@ onMounted(() => {
           :key="breed.id"
           :breed="breed"
           @select="openBreedDetails"
-        />
+        >
+          <template #actions="{ breed: currentBreed }">
+            <ToggleFavoriteButton :breed="currentBreed" />
+          </template>
+        </BreedCard>
       </div>
 
       <Paginator
