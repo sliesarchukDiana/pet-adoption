@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Paginator from 'primevue/paginator'
 import Select from 'primevue/select'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { breedRepository, BreedCard, type PaginatedBreeds } from '@/entities/breed'
+import { breedRepository, BreedCard, type Breed } from '@/entities/breed'
 import { groupRepository, type BreedGroup } from '@/entities/group'
 import { AsyncStateWrapper, PageHeader } from '@/shared/ui'
 import { useAsyncState, useDebounce } from '@/shared/lib'
@@ -44,16 +45,9 @@ const {
   error,
   execute,
   retry,
-} = useAsyncState<PaginatedBreeds, [number]>((page) =>
-  breedRepository.getBreeds(page, PAGE_SIZE),
-)
+} = useAsyncState<Breed[]>(() => breedRepository.getAllBreeds())
 
-watch(currentPage, (page) => {
-  void execute(page)
-}, { immediate: true })
-
-const breeds = computed(() => data.value?.items ?? [])
-const pagination = computed(() => data.value?.pagination)
+const breeds = computed(() => data.value ?? [])
 const debouncedSearch = useDebounce(searchInput)
 
 const filteredBreeds = computed(() => {
@@ -81,7 +75,40 @@ const filteredBreeds = computed(() => {
     })
 })
 
+const visibleBreeds = computed(() => {
+    const start = (normalizedPage.value - 1) * PAGE_SIZE
+    return filteredBreeds.value.slice(start, start + PAGE_SIZE)
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredBreeds.value.length / PAGE_SIZE)))
+const normalizedPage = computed(() => Math.min(currentPage.value, totalPages.value))
+
+const pagination = computed(() => {
+    const totalRecords = filteredBreeds.value.length
+
+    return {
+        currentPage: normalizedPage.value,
+        totalPages: totalPages.value,
+        totalRecords,
+        nextPage: normalizedPage.value < totalPages.value ? normalizedPage.value + 1 : null,
+    }
+})
+
 const isEmpty = computed(() => !loading.value && !error.value && filteredBreeds.value.length === 0)
+const hasActiveFilters = computed(() => Boolean(
+    route.query.search || route.query.group || route.query.sort || route.query.page,
+))
+
+watch([totalPages, () => data.value], () => {
+    if (data.value && currentPage.value !== normalizedPage.value) {
+        void router.replace({
+            query: {
+                ...route.query,
+                page: String(normalizedPage.value),
+            },
+        })
+    }
+})
 
 function updateQuery(key: string, value: string): void {
     const query = { ...route.query }
@@ -94,6 +121,10 @@ function updateQuery(key: string, value: string): void {
 
     query.page = '1'
     void router.push({ query })
+}
+
+function resetFilters(): void {
+    void router.push({ query: {} })
 }
 
 watch(debouncedSearch, (value) => {
@@ -163,6 +194,7 @@ function openBreedDetails(id: string): void {
 
 onMounted(() => {
     void loadGroups()
+    void execute()
 })
 </script>
 
@@ -224,6 +256,21 @@ onMounted(() => {
       </div>
     </div>
 
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        Знайдено порід: {{ filteredBreeds.length }}
+      </p>
+      <Button
+        v-if="hasActiveFilters"
+        label="Скинути фільтри"
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        text
+        size="small"
+        @click="resetFilters"
+      />
+    </div>
+
     <AsyncStateWrapper
       :loading="loading"
       :error="error"
@@ -234,7 +281,7 @@ onMounted(() => {
     >
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <BreedCard
-          v-for="breed in filteredBreeds"
+          v-for="breed in visibleBreeds"
           :key="breed.id"
           :breed="breed"
           @select="openBreedDetails"
@@ -248,7 +295,7 @@ onMounted(() => {
       <Paginator
         v-if="pagination && pagination.totalPages > 1"
         class="mt-6"
-        :first="(currentPage - 1) * PAGE_SIZE"
+        :first="(normalizedPage - 1) * PAGE_SIZE"
         :rows="PAGE_SIZE"
         :total-records="pagination.totalRecords"
         @page="handlePageChange"
