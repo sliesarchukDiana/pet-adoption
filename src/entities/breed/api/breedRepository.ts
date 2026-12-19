@@ -22,6 +22,17 @@ export const breedRepository = {
         return {items, pagination,}
     },
 
+    async getAllBreeds(): Promise<Breed[]> {
+        const response = await httpClient.get<BreedsListResponseDto>('/breeds', {
+            params: {
+                'page[number]': 1,
+                'page[size]': 1000,
+            },
+        })
+
+        return response.data.data.map(mapBreedDtoToModel)
+    },
+
     async getBreedById(id: string): Promise<Breed> {
         const response = await httpClient.get<BreedDetailsResponseDto>(`/breeds/${id}`)
         return mapBreedDtoToModel(response.data.data)
