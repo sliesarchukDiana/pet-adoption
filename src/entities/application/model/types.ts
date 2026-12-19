@@ -1,4 +1,4 @@
-export type ApplicationStatus = 'pending' | 'cancelled'
+export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 
 export interface AdoptionApplication {
     id: string
