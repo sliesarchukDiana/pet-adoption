@@ -7,6 +7,7 @@ import { breedRepository, type Breed } from '@/entities/breed'
 import { groupRepository, type BreedGroup } from '@/entities/group'
 import { useAsyncState } from '@/shared/lib'
 import { AsyncStateWrapper, PageHeader } from '@/shared/ui'
+import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 
 interface BreedDetailsData {
   breed: Breed
@@ -93,6 +94,11 @@ function goToCatalog(): void {
       :subtitle="groupName ? `Група: ${groupName}` : undefined"
     >
       <template #actions>
+        <ToggleFavoriteButton
+          v-if="breed"
+          :breed="breed"
+          show-label
+        />
         <Button
           label="Назад до каталогу"
           icon="pi pi-arrow-left"
