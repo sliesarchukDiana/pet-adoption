@@ -76,19 +76,21 @@ const filteredBreeds = computed(() => {
 })
 
 const visibleBreeds = computed(() => {
-    const start = (currentPage.value - 1) * PAGE_SIZE
+    const start = (normalizedPage.value - 1) * PAGE_SIZE
     return filteredBreeds.value.slice(start, start + PAGE_SIZE)
 })
 
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredBreeds.value.length / PAGE_SIZE)))
+const normalizedPage = computed(() => Math.min(currentPage.value, totalPages.value))
+
 const pagination = computed(() => {
     const totalRecords = filteredBreeds.value.length
-    const totalPages = Math.max(1, Math.ceil(totalRecords / PAGE_SIZE))
 
     return {
-        currentPage: currentPage.value,
-        totalPages,
+        currentPage: normalizedPage.value,
+        totalPages: totalPages.value,
         totalRecords,
-        nextPage: currentPage.value < totalPages ? currentPage.value + 1 : null,
+        nextPage: normalizedPage.value < totalPages.value ? normalizedPage.value + 1 : null,
     }
 })
 
@@ -96,6 +98,17 @@ const isEmpty = computed(() => !loading.value && !error.value && filteredBreeds.
 const hasActiveFilters = computed(() => Boolean(
     route.query.search || route.query.group || route.query.sort || route.query.page,
 ))
+
+watch([totalPages, () => data.value], () => {
+    if (data.value && currentPage.value !== normalizedPage.value) {
+        void router.replace({
+            query: {
+                ...route.query,
+                page: String(normalizedPage.value),
+            },
+        })
+    }
+})
 
 function updateQuery(key: string, value: string): void {
     const query = { ...route.query }
@@ -245,7 +258,7 @@ onMounted(() => {
 
     <div class="mb-6 flex items-center justify-between gap-4">
       <p class="text-sm text-slate-500 dark:text-slate-400">
-        Порід на сторінці: {{ visibleBreeds.length }}
+        Знайдено порід: {{ filteredBreeds.length }}
       </p>
       <Button
         v-if="hasActiveFilters"
@@ -282,7 +295,7 @@ onMounted(() => {
       <Paginator
         v-if="pagination && pagination.totalPages > 1"
         class="mt-6"
-        :first="(currentPage - 1) * PAGE_SIZE"
+        :first="(normalizedPage - 1) * PAGE_SIZE"
         :rows="PAGE_SIZE"
         :total-records="pagination.totalRecords"
         @page="handlePageChange"
