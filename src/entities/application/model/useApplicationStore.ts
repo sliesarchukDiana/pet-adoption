@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { AdoptionApplication, CreateApplicationPayload } from './types'
+import type { AdoptionApplication, ApplicationStatus, CreateApplicationPayload } from './types'
+
+const MIN_REVIEW_DELAY_MS = 5000
+const MAX_REVIEW_DELAY_MS = 10000
 
 function createApplicationId(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -10,14 +13,50 @@ function createApplicationId(): string {
     return `application-${Date.now()}`
 }
 
+function getReviewDelay(): number {
+    return (
+        MIN_REVIEW_DELAY_MS +
+        Math.floor(Math.random() * (MAX_REVIEW_DELAY_MS - MIN_REVIEW_DELAY_MS + 1))
+    )
+}
+
+function getReviewDecision(): Extract<ApplicationStatus, 'approved' | 'rejected'> {
+    return Math.random() < 0.5 ? 'approved' : 'rejected'
+}
+
 export const useApplicationStore = defineStore(
     'application',
     () => {
         const applications = ref<AdoptionApplication[]>([])
+        const reviewTimers = new Map<string, ReturnType<typeof globalThis.setTimeout>>()
 
         const activeApplications = computed(() =>
             applications.value.filter((application) => application.status === 'pending'),
         )
+
+        function clearReviewTimer(id: string): void {
+            const timerId = reviewTimers.get(id)
+            if (timerId !== undefined) {
+                globalThis.clearTimeout(timerId)
+                reviewTimers.delete(id)
+            }
+        }
+
+        function scheduleStatusUpdate(id: string): void {
+            clearReviewTimer(id)
+
+            const timerId = globalThis.setTimeout(() => {
+                reviewTimers.delete(id)
+                const application = applications.value.find((item) => item.id === id)
+                if (!application || application.status !== 'pending') {
+                    return
+                }
+
+                application.status = getReviewDecision()
+            }, getReviewDelay())
+
+            reviewTimers.set(id, timerId)
+        }
 
         function addApplication(payload: CreateApplicationPayload): AdoptionApplication {
             const application: AdoptionApplication = {
@@ -28,6 +67,7 @@ export const useApplicationStore = defineStore(
             }
 
             applications.value = [application, ...applications.value]
+            scheduleStatusUpdate(application.id)
             return application
         }
 
@@ -37,6 +77,7 @@ export const useApplicationStore = defineStore(
                 return false
             }
 
+            clearReviewTimer(id)
             application.status = 'cancelled'
             return true
         }
