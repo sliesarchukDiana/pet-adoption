@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { adoptionFormDirty } from '@/features/adoption-form'
 
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -21,6 +22,9 @@ export const router = createRouter({
         {
             path: '/adoption',
             name: 'adoption',
+            meta: {
+                confirmOnLeave: true,
+            },
             component: () => import('@/pages/adoption'),
         },
         {
@@ -34,4 +38,18 @@ export const router = createRouter({
             component: () => import('@/pages/not-found'),
         },
     ],
+})
+
+router.beforeEach((to, from) => {
+    if (from.meta.confirmOnLeave && adoptionFormDirty.value && to.name !== from.name) {
+        const shouldLeave = window.confirm('Ви маєте незбережені дані форми. Вийти зі сторінки?')
+
+        if (!shouldLeave) {
+            return false
+        }
+
+        adoptionFormDirty.value = false
+    }
+
+    return true
 })
