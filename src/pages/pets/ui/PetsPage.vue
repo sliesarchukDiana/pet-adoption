@@ -1,10 +1,230 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import SelectButton from 'primevue/selectbutton'
+import { useToast } from 'primevue/usetoast'
+import { computed, ref } from 'vue'
+import {
+  PetCard,
+  usePetStore,
+  type CreatePetPayload,
+  type Pet,
+  type PetStatus,
+} from '@/entities/pet'
+import { PetForm } from '@/features/pet-form'
+import { EmptyState, PageHeader } from '@/shared/ui'
+
+type StatusFilter = 'all' | PetStatus
+
+const STATUS_FILTER_OPTIONS: { label: string; value: StatusFilter }[] = [
+  { label: 'Усі', value: 'all' },
+  { label: 'Доступні', value: 'available' },
+  { label: 'Заброньовані', value: 'reserved' },
+  { label: 'Усиновлені', value: 'adopted' },
+]
+
+const petStore = usePetStore()
+const toast = useToast()
+
+const statusFilter = ref<StatusFilter>('all')
+const isFormDialogOpen = ref(false)
+const editingPet = ref<Pet | null>(null)
+const petToDelete = ref<Pet | null>(null)
+const isSaving = ref(false)
+
+const filteredPets = computed(() => {
+  if (statusFilter.value === 'all') {
+    return petStore.pets
+  }
+
+  return petStore.pets.filter((pet) => pet.status === statusFilter.value)
+})
+
+const isDeleteDialogOpen = computed({
+  get: () => petToDelete.value !== null,
+  set: (value: boolean) => {
+    if (!value) {
+      petToDelete.value = null
+    }
+  },
+})
+
+function openCreateDialog(): void {
+  editingPet.value = null
+  isFormDialogOpen.value = true
+}
+
+function openEditDialog(pet: Pet): void {
+  editingPet.value = pet
+  isFormDialogOpen.value = true
+}
+
+function closeFormDialog(): void {
+  isFormDialogOpen.value = false
+  editingPet.value = null
+}
+
+async function handleFormSubmit(payload: CreatePetPayload): Promise<void> {
+  isSaving.value = true
+
+  try {
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 250))
+
+    if (editingPet.value) {
+      petStore.updatePet(editingPet.value.id, payload)
+      toast.add({
+        severity: 'success',
+        summary: 'Оголошення оновлено',
+        detail: `Дані для «${payload.name}» збережено.`,
+        life: 3000,
+      })
+    } else {
+      petStore.addPet(payload)
+      toast.add({
+        severity: 'success',
+        summary: 'Тварину додано',
+        detail: `Оголошення для «${payload.name}» створено.`,
+        life: 3000,
+      })
+    }
+
+    closeFormDialog()
+  } finally {
+    isSaving.value = false
+  }
+}
+
+function requestDelete(pet: Pet): void {
+  petToDelete.value = pet
+}
+
+function confirmDelete(): void {
+  if (!petToDelete.value) {
+    return
+  }
+
+  const deletedName = petToDelete.value.name
+  petStore.removePet(petToDelete.value.id)
+  petToDelete.value = null
+
+  toast.add({
+    severity: 'info',
+    summary: 'Оголошення видалено',
+    detail: `«${deletedName}» видалено зі списку.`,
+    life: 3000,
+  })
+}
 </script>
 
 <template>
   <section>
-    <h1 class="text-2xl font-bold">
-      Pets page
-    </h1>
+    <PageHeader
+      title="Тварини для усиновлення"
+      subtitle="Керуйте власними оголошеннями про тварин"
+    >
+      <template #actions>
+        <Button
+          label="Додати тварину"
+          icon="pi pi-plus"
+          size="small"
+          @click="openCreateDialog"
+        />
+      </template>
+    </PageHeader>
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <SelectButton
+        v-model="statusFilter"
+        :options="STATUS_FILTER_OPTIONS"
+        option-label="label"
+        option-value="value"
+        :allow-empty="false"
+      />
+      <span class="text-sm text-slate-500 dark:text-slate-400">
+        Знайдено: {{ filteredPets.length }}
+      </span>
+    </div>
+
+    <EmptyState
+      v-if="filteredPets.length === 0"
+      title="Оголошень немає"
+      description="Спробуйте змінити фільтр або додайте нову тварину для усиновлення."
+    />
+
+    <div
+      v-else
+      class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      <PetCard
+        v-for="pet in filteredPets"
+        :key="pet.id"
+        :pet="pet"
+      >
+        <template #actions="{ pet: item }">
+          <Button
+            label="Редагувати"
+            icon="pi pi-pencil"
+            severity="secondary"
+            size="small"
+            text
+            @click="openEditDialog(item)"
+          />
+          <Button
+            label="Видалити"
+            icon="pi pi-trash"
+            severity="danger"
+            size="small"
+            text
+            @click="requestDelete(item)"
+          />
+        </template>
+      </PetCard>
+    </div>
+
+    <Dialog
+      v-model:visible="isFormDialogOpen"
+      :header="editingPet ? `Редагування: ${editingPet.name}` : 'Нове оголошення'"
+      modal
+      class="w-full max-w-xl"
+      @hide="editingPet = null"
+    >
+      <PetForm
+        :pet="editingPet"
+        :pending="isSaving"
+        @submit="handleFormSubmit"
+        @cancel="closeFormDialog"
+      />
+    </Dialog>
+
+    <Dialog
+      v-model:visible="isDeleteDialogOpen"
+      header="Підтвердження видалення"
+      modal
+      class="w-full max-w-md"
+    >
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        Ви впевнені, що хочете видалити оголошення для
+        <strong class="font-semibold text-slate-900 dark:text-slate-100">
+          {{ petToDelete?.name }}
+        </strong>?
+      </p>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <Button
+            label="Скасувати"
+            severity="secondary"
+            outlined
+            @click="petToDelete = null"
+          />
+          <Button
+            label="Видалити"
+            icon="pi pi-trash"
+            severity="danger"
+            @click="confirmDelete"
+          />
+        </div>
+      </template>
+    </Dialog>
   </section>
 </template>
