@@ -7,6 +7,7 @@ export function mapBreedDtoToModel(dto: BreedDto): Breed {
     return {
         id: dto.id,
         name: attributes.name,
+        imageUrl: `https://dogapi.dog/api/v2/breeds/${dto.id}/image?size=medium`,
         description: attributes.description,
         lifeSpan: {
             min: attributes.life.min,
