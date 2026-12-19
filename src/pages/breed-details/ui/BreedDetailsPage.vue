@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { breedRepository, type Breed } from '@/entities/breed'
 import { groupRepository, type BreedGroup } from '@/entities/group'
@@ -18,6 +18,7 @@ const route = useRoute()
 const router = useRouter()
 
 const breedId = computed(() => String(route.params.id ?? ''))
+const imageError = ref(false)
 
 const {
   data,
@@ -122,6 +123,29 @@ function goToCatalog(): void {
         v-if="breed"
         class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
       >
+        <div
+          v-if="!imageError"
+          class="relative mb-6 h-72 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
+        >
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-md"
+            :style="{ backgroundImage: `url(${breed.imageUrl})` }"
+          />
+          <img
+            class="relative z-10 h-full w-full object-contain"
+            :src="breed.imageUrl"
+            :alt="`Фото породи ${breed.name}`"
+            @error="imageError = true"
+          >
+        </div>
+        <div
+          v-else
+          class="mb-6 flex h-72 items-center justify-center rounded-lg bg-slate-100 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+        >
+          Фото породи недоступне
+        </div>
+
         <div class="flex flex-wrap gap-2">
           <Tag
             v-if="groupName"

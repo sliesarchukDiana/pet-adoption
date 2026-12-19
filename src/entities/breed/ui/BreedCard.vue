@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import { ref } from 'vue'
 import type { Breed } from '../model/types'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const imageError = ref(false)
 
 const emit = defineEmits<{
   select: [id: string]
@@ -23,6 +25,29 @@ function handleSelect(): void {
     class="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
   >
     <div>
+      <div
+        v-if="!imageError"
+        class="relative mb-4 aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
+      >
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-md"
+          :style="{ backgroundImage: `url(${breed.imageUrl})` }"
+        />
+        <img
+          class="relative z-10 h-full w-full object-contain"
+          :src="breed.imageUrl"
+          :alt="`Фото породи ${breed.name}`"
+          @error="imageError = true"
+        >
+      </div>
+      <div
+        v-else
+        class="mb-4 flex aspect-[4/3] items-center justify-center rounded-lg bg-slate-100 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+      >
+        Фото породи недоступне
+      </div>
+
       <div class="flex items-start justify-between gap-3">
         <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
           {{ breed.name }}
