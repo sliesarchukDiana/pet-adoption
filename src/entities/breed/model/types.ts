@@ -6,6 +6,7 @@ export interface NumericRange {
 export interface Breed {
     id: string
     name: string
+    imageUrl: string
     description: string
     lifeSpan: NumericRange
     maleWeight: NumericRange
