@@ -47,6 +47,7 @@ const {
 })
 
 watch(breedId, (id) => {
+  imageError.value = false
   void execute(id)
 }, { immediate: true })
 
