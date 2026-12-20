@@ -136,7 +136,7 @@ function cancelApplication(id: string): void {
                 />
               </div>
 
-              <p class="mt-2 text-xs font-medium text-stone-600 dark:text-stone-400">
+              <p class="mt-2 break-words text-xs font-medium text-stone-600 dark:text-stone-400">
                 {{ application.applicantName }} · {{ application.email }} · {{ application.phone }}
               </p>
 

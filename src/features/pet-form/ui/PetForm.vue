@@ -42,6 +42,7 @@ const {
   loading: breedsLoading,
   error: breedsError,
   execute: loadBreeds,
+  retry: retryBreeds,
 } = useAsyncState<Breed[]>(() => breedRepository.getAllBreeds())
 
 onMounted(() => {
@@ -182,12 +183,25 @@ const onSubmit = handleSubmit((values) => {
       >
         {{ errors.breedId }}
       </small>
-      <small
+      <div
         v-else-if="breedsError"
-        class="text-xs text-amber-600 dark:text-amber-400"
+        class="flex items-center justify-between gap-2"
+        role="alert"
       >
-        Не вдалося завантажити список порід із сервера.
-      </small>
+        <small class="text-xs text-amber-600 dark:text-amber-400">
+          Не вдалося завантажити список порід із сервера.
+        </small>
+        <Button
+          type="button"
+          label="Повторити"
+          icon="pi pi-refresh"
+          severity="secondary"
+          text
+          size="small"
+          :loading="breedsLoading"
+          @click="retryBreeds"
+        />
+      </div>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-3">
