@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { watch } from 'vue'
+import { nextTick, watch } from 'vue'
 import { z } from 'zod'
 import type { Pet } from '@/entities/pet'
 import type { CreateApplicationPayload } from '@/entities/application'
@@ -11,6 +11,7 @@ import { adoptionFormDirty } from '../model/formState'
 
 interface Props {
     availablePets: Pet[]
+    initialPetId?: string
 }
 
 const props = defineProps<Props>()
@@ -35,15 +36,24 @@ const schema = z.object({
     message: z.string().trim().min(10, 'Опишіть умови майбутнього утримання'),
 })
 
-const { errors, values, defineField, handleSubmit, isSubmitting, resetForm } = useForm<AdoptionFormValues>({
-    validationSchema: toTypedSchema(schema),
-    initialValues: {
-        petId: props.availablePets[0]?.id ?? '',
+function getInitialPetId(): string {
+    const requestedPet = props.availablePets.find((pet) => pet.id === props.initialPetId)
+    return requestedPet?.id ?? props.availablePets[0]?.id ?? ''
+}
+
+function getInitialValues(): AdoptionFormValues {
+    return {
+        petId: getInitialPetId(),
         applicantName: '',
         email: '',
         phone: '',
         message: '',
-    },
+    }
+}
+
+const { errors, values, defineField, handleSubmit, isSubmitting, resetForm } = useForm<AdoptionFormValues>({
+    validationSchema: toTypedSchema(schema),
+    initialValues: getInitialValues(),
 })
 
 const [petId, petIdAttrs] = defineField('petId')
@@ -67,7 +77,8 @@ const submit = handleSubmit(async (formValues) => {
         petName: pet.name,
     })
     adoptionFormDirty.value = false
-    resetForm()
+    await nextTick()
+    resetForm({ values: getInitialValues() })
     await Promise.resolve()
 })
 </script>

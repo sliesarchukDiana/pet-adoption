@@ -3,7 +3,8 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   PetCard,
   usePetStore,
@@ -25,8 +26,17 @@ const STATUS_FILTER_OPTIONS: { label: string; value: StatusFilter }[] = [
 
 const petStore = usePetStore()
 const toast = useToast()
+const route = useRoute()
+const router = useRouter()
 
-const statusFilter = ref<StatusFilter>('all')
+function getStatusFilter(value: unknown): StatusFilter {
+  const status = String(value ?? 'all')
+  return STATUS_FILTER_OPTIONS.some((option) => option.value === status)
+    ? status as StatusFilter
+    : 'all'
+}
+
+const statusFilter = ref<StatusFilter>(getStatusFilter(route.query.status))
 const isFormDialogOpen = ref(false)
 const editingPet = ref<Pet | null>(null)
 const petToDelete = ref<Pet | null>(null)
@@ -47,6 +57,25 @@ const isDeleteDialogOpen = computed({
       petToDelete.value = null
     }
   },
+})
+
+watch(statusFilter, (value) => {
+  const query = { ...route.query }
+
+  if (value === 'all') {
+    delete query.status
+  } else {
+    query.status = value
+  }
+
+  void router.push({ query })
+})
+
+watch(() => route.query.status, (value) => {
+  const nextStatus = getStatusFilter(value)
+  if (nextStatus !== statusFilter.value) {
+    statusFilter.value = nextStatus
+  }
 })
 
 function openCreateDialog(): void {
@@ -114,6 +143,13 @@ function confirmDelete(): void {
     life: 3000,
   })
 }
+
+function openAdoptionApplication(pet: Pet): void {
+  void router.push({
+    name: 'adoption',
+    query: { petId: pet.id },
+  })
+}
 </script>
 
 <template>
@@ -161,6 +197,13 @@ function confirmDelete(): void {
         :pet="pet"
       >
         <template #actions="{ pet: item }">
+          <Button
+            v-if="item.status === 'available'"
+            label="Подати заявку"
+            icon="pi pi-send"
+            size="small"
+            @click="openAdoptionApplication(item)"
+          />
           <Button
             label="Редагувати"
             icon="pi pi-pencil"

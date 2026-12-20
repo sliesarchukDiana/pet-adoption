@@ -57,6 +57,11 @@ export const breedRepository = {
     },
 
     async getBreedById(id: string): Promise<Breed> {
+        const cachedBreed = allBreedsCache?.find((breed) => breed.id === id)
+        if (cachedBreed) {
+            return cachedBreed
+        }
+
         const response = await httpClient.get<BreedDetailsResponseDto>(`/breeds/${id}`)
         return mapBreedDtoToModel(response.data.data)
     },
