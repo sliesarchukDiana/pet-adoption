@@ -5,6 +5,7 @@ import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useApplicationStore } from '@/entities/application'
 import {
   PetCard,
   usePetStore,
@@ -25,6 +26,7 @@ const STATUS_FILTER_OPTIONS: { label: string; value: StatusFilter }[] = [
 ]
 
 const petStore = usePetStore()
+const applicationStore = useApplicationStore()
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
@@ -132,14 +134,25 @@ function confirmDelete(): void {
     return
   }
 
-  const deletedName = petToDelete.value.name
-  petStore.removePet(petToDelete.value.id)
+  const deletedPet = petToDelete.value
+  const deletedName = deletedPet.name
+  const activeApplications = applicationStore.activeApplications.filter(
+    (application) => application.petId === deletedPet.id,
+  )
+
+  activeApplications.forEach((application) => {
+    applicationStore.cancelApplication(application.id)
+  })
+
+  petStore.removePet(deletedPet.id)
   petToDelete.value = null
 
   toast.add({
     severity: 'info',
     summary: 'Оголошення видалено',
-    detail: `«${deletedName}» видалено зі списку.`,
+    detail: activeApplications.length > 0
+      ? `«${deletedName}» видалено, активну заявку скасовано.`
+      : `«${deletedName}» видалено зі списку.`,
     life: 3000,
   })
 }
