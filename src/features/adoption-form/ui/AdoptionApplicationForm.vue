@@ -1,129 +1,137 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
+import Textarea from 'primevue/textarea'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { nextTick, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { z } from 'zod'
 import type { Pet } from '@/entities/pet'
 import type { CreateApplicationPayload } from '@/entities/application'
 import { adoptionFormDirty } from '../model/formState'
 
 interface Props {
-    availablePets: Pet[]
-    initialPetId?: string
+  availablePets: Pet[]
+  initialPetId?: string
 }
 
 const props = defineProps<Props>()
 
 const emit = defineEmits<{
-    submit: [payload: CreateApplicationPayload]
+  submit: [payload: CreateApplicationPayload]
 }>()
 
 interface AdoptionFormValues {
-    petId: string
-    applicantName: string
-    email: string
-    phone: string
-    message: string
+  petId: string
+  applicantName: string
+  email: string
+  phone: string
+  message: string
 }
 
 const schema = z.object({
-    petId: z.string().min(1, 'Оберіть тварину'),
-    applicantName: z.string().trim().min(2, 'Вкажіть ім’я та прізвище'),
-    email: z.string().trim().email('Вкажіть коректний email'),
-    phone: z.string().trim().min(10, 'Вкажіть коректний номер телефону'),
-    message: z.string().trim().min(10, 'Опишіть умови майбутнього утримання'),
+  petId: z.string().min(1, 'Оберіть тварину'),
+  applicantName: z.string().trim().min(2, 'Вкажіть ім’я та прізвище'),
+  email: z.string().trim().email('Вкажіть коректний email'),
+  phone: z.string().trim().min(10, 'Вкажіть коректний номер телефону'),
+  message: z.string().trim().min(10, 'Опишіть умови майбутнього утримання'),
 })
 
+const petOptions = computed(() =>
+    props.availablePets.map((pet) => ({
+      label: `${pet.name} — ${pet.breedName}`,
+      value: pet.id,
+    })),
+)
+
 function getInitialPetId(): string {
-    const requestedPet = props.availablePets.find((pet) => pet.id === props.initialPetId)
-    return requestedPet?.id ?? props.availablePets[0]?.id ?? ''
+  const requestedPet = props.availablePets.find((pet) => pet.id === props.initialPetId)
+  return requestedPet?.id ?? props.availablePets[0]?.id ?? ''
 }
 
 function getInitialValues(): AdoptionFormValues {
-    return {
-        petId: getInitialPetId(),
-        applicantName: '',
-        email: '',
-        phone: '',
-        message: '',
-    }
+  return {
+    petId: getInitialPetId(),
+    applicantName: '',
+    email: '',
+    phone: '',
+    message: '',
+  }
 }
 
-const { errors, values, defineField, handleSubmit, isSubmitting, resetForm } = useForm<AdoptionFormValues>({
-    validationSchema: toTypedSchema(schema),
-    initialValues: getInitialValues(),
+const { errors, meta, defineField, handleSubmit, isSubmitting, resetForm } = useForm<AdoptionFormValues>({
+  validationSchema: toTypedSchema(schema),
+  initialValues: getInitialValues(),
 })
 
-const [petId, petIdAttrs] = defineField('petId')
-const [applicantName, applicantNameAttrs] = defineField('applicantName')
-const [email, emailAttrs] = defineField('email')
-const [phone, phoneAttrs] = defineField('phone')
-const [message, messageAttrs] = defineField('message')
+const [petId] = defineField('petId')
+const [applicantName] = defineField('applicantName')
+const [email] = defineField('email')
+const [phone] = defineField('phone')
+const [message] = defineField('message')
 
-watch(values, () => {
-    adoptionFormDirty.value = true
-}, { deep: true })
+watch(() => meta.value.dirty, (dirty) => {
+  adoptionFormDirty.value = dirty
+})
 
 const submit = handleSubmit(async (formValues) => {
-    const pet = props.availablePets.find((item) => item.id === formValues.petId)
-    if (!pet) {
-        return
-    }
+  const pet = props.availablePets.find((item) => item.id === formValues.petId)
+  if (!pet) {
+    return
+  }
 
-    emit('submit', {
-        ...formValues,
-        petName: pet.name,
-    })
-    adoptionFormDirty.value = false
-    await nextTick()
-    resetForm({ values: getInitialValues() })
-    await Promise.resolve()
+  emit('submit', {
+    ...formValues,
+    petName: pet.name,
+  })
+  adoptionFormDirty.value = false
+  await nextTick()
+  resetForm({ values: getInitialValues() })
 })
 </script>
 
 <template>
   <form
-    class="space-y-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+    class="space-y-4 rounded-2xl border border-cream-300/90 bg-cream-50 p-6 shadow-xs dark:border-espresso-700 dark:bg-espresso-900"
+    novalidate
     @submit.prevent="submit"
   >
-    <div>
+    <div class="mb-2 border-b border-cream-200 pb-3 dark:border-espresso-800">
+      <h2 class="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
+        Нова заявка
+      </h2>
+      <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+        Заповніть контактні дані — ми розглянемо заявку протягом кількох секунд.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
       <label
-        class="mb-1 block text-sm font-medium"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
         for="application-pet"
       >
         Тварина
       </label>
-      <select
+      <Select
         id="application-pet"
         v-model="petId"
-        v-bind="petIdAttrs"
-        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
-      >
-        <option
-          value=""
-          disabled
-        >
-          Оберіть тварину
-        </option>
-        <option
-          v-for="pet in availablePets"
-          :key="pet.id"
-          :value="pet.id"
-        >
-          {{ pet.name }} — {{ pet.breedName }}
-        </option>
-      </select>
+        :options="petOptions"
+        option-label="label"
+        option-value="value"
+        placeholder="Оберіть тварину"
+        :invalid="Boolean(errors.petId)"
+        class="w-full"
+      />
       <small
         v-if="errors.petId"
-        class="text-red-500"
+        class="text-xs text-red-500"
       >{{ errors.petId }}</small>
     </div>
 
-    <div>
+    <div class="flex flex-col gap-1.5">
       <label
-        class="mb-1 block text-sm font-medium"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
         for="application-name"
       >
         Ім’я та прізвище
@@ -131,19 +139,20 @@ const submit = handleSubmit(async (formValues) => {
       <InputText
         id="application-name"
         v-model="applicantName"
-        v-bind="applicantNameAttrs"
+        placeholder="Наприклад, Олена Коваленко"
+        :invalid="Boolean(errors.applicantName)"
         class="w-full"
       />
       <small
         v-if="errors.applicantName"
-        class="text-red-500"
+        class="text-xs text-red-500"
       >{{ errors.applicantName }}</small>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2">
-      <div>
+      <div class="flex flex-col gap-1.5">
         <label
-          class="mb-1 block text-sm font-medium"
+          class="text-sm font-medium text-stone-700 dark:text-stone-200"
           for="application-email"
         >
           Email
@@ -151,19 +160,20 @@ const submit = handleSubmit(async (formValues) => {
         <InputText
           id="application-email"
           v-model="email"
-          v-bind="emailAttrs"
           type="email"
+          placeholder="olena@example.com"
+          :invalid="Boolean(errors.email)"
           class="w-full"
         />
         <small
           v-if="errors.email"
-          class="text-red-500"
+          class="text-xs text-red-500"
         >{{ errors.email }}</small>
       </div>
 
-      <div>
+      <div class="flex flex-col gap-1.5">
         <label
-          class="mb-1 block text-sm font-medium"
+          class="text-sm font-medium text-stone-700 dark:text-stone-200"
           for="application-phone"
         >
           Телефон
@@ -171,34 +181,36 @@ const submit = handleSubmit(async (formValues) => {
         <InputText
           id="application-phone"
           v-model="phone"
-          v-bind="phoneAttrs"
           type="tel"
+          placeholder="+380 67 123 45 67"
+          :invalid="Boolean(errors.phone)"
           class="w-full"
         />
         <small
           v-if="errors.phone"
-          class="text-red-500"
+          class="text-xs text-red-500"
         >{{ errors.phone }}</small>
       </div>
     </div>
 
-    <div>
+    <div class="flex flex-col gap-1.5">
       <label
-        class="mb-1 block text-sm font-medium"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
         for="application-message"
       >
         Повідомлення
       </label>
-      <textarea
+      <Textarea
         id="application-message"
         v-model="message"
-        v-bind="messageAttrs"
         rows="4"
-        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
+        placeholder="Розкажіть про досвід догляду за тваринами та умови проживання"
+        :invalid="Boolean(errors.message)"
+        class="w-full"
       />
       <small
         v-if="errors.message"
-        class="text-red-500"
+        class="text-xs text-red-500"
       >{{ errors.message }}</small>
     </div>
 
@@ -206,6 +218,7 @@ const submit = handleSubmit(async (formValues) => {
       type="submit"
       label="Подати заявку"
       icon="pi pi-send"
+      class="w-full sm:w-auto"
       :loading="isSubmitting"
       :disabled="isSubmitting"
     />

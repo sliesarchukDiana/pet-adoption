@@ -10,10 +10,15 @@ const { count } = storeToRefs(favoritesStore)
 
 <template>
   <Toast />
-  <div class="flex min-h-screen flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+  <div class="relative flex min-h-screen flex-col bg-cream-100 text-stone-900 dark:bg-espresso-950 dark:text-stone-100">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-brand-100/60 via-cream-100/20 to-transparent dark:from-brand-950/35 dark:via-espresso-950/10"
+    />
+
     <AppHeader :favorites-count="count" />
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <RouterView v-slot="{ Component }">
         <Transition
           name="page"
@@ -24,22 +29,24 @@ const { count } = storeToRefs(favoritesStore)
       </RouterView>
     </main>
 
-    <footer class="border-t border-stone-200 bg-white/70 py-5 text-sm text-stone-500 dark:border-stone-800 dark:bg-stone-900/50 dark:text-stone-400">
-      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row">
-        <div class="flex items-center gap-2 font-medium text-stone-700 dark:text-stone-300">
-          <i
-            class="pi pi-paw text-emerald-600 dark:text-emerald-400"
+    <footer class="mt-8 border-t border-cream-300 bg-cream-50/85 py-6 text-sm text-stone-600 dark:border-espresso-700 dark:bg-espresso-900/70 dark:text-stone-400">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
+        <div class="flex items-center gap-2.5 font-semibold text-stone-800 dark:text-stone-200">
+          <img
+            src="/favicon.svg"
+            alt="icon"
             aria-hidden="true"
-          />
-          <span>Pet Adoption</span>
+            class="h-7 w-7 rounded-lg"
+          >
+          <span class="font-display">Pet Adoption</span>
         </div>
-        <p>
+        <p class="text-center sm:text-right">
           Дані порід надано
           <a
             href="https://dogapi.dog/docs/api-v2"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+            class="font-semibold text-brand-700 underline-offset-2 hover:underline dark:text-brand-400"
           >
             Dog API v2
           </a>

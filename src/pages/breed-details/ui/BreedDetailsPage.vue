@@ -37,8 +37,8 @@ const {
   ])
 
   const groupName = breed.groupId
-    ? (groups.find((group) => group.id === breed.groupId)?.name ?? null)
-    : null
+      ? (groups.find((group) => group.id === breed.groupId)?.name ?? null)
+      : null
 
   return {
     breed,
@@ -92,6 +92,10 @@ const characteristics = computed(() => {
 function goToCatalog(): void {
   void router.push({ name: 'catalog' })
 }
+
+function goToPets(): void {
+  void router.push({ name: 'pets' })
+}
 </script>
 
 <template>
@@ -127,17 +131,17 @@ function goToCatalog(): void {
     >
       <article
         v-if="breed"
-        class="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-stone-900"
+        class="rounded-3xl border border-cream-300/90 bg-cream-50 p-6 shadow-xs sm:p-8 dark:border-espresso-700 dark:bg-espresso-900"
       >
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
           <div class="lg:col-span-5">
             <div
               v-if="!imageError"
-              class="relative aspect-4/3 overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800"
+              class="relative aspect-4/3 overflow-hidden rounded-2xl border border-cream-300/70 bg-cream-200/70 dark:border-espresso-700 dark:bg-espresso-800"
             >
               <div
                 aria-hidden="true"
-                class="absolute inset-0 scale-110 bg-cover bg-center opacity-45 blur-md"
+                class="absolute inset-0 scale-110 bg-cover bg-center opacity-40 blur-md"
                 :style="{ backgroundImage: `url(${breed.imageUrl})` }"
               />
               <img
@@ -149,7 +153,7 @@ function goToCatalog(): void {
             </div>
             <div
               v-else
-              class="flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-xl bg-stone-100 text-sm text-stone-400 dark:bg-stone-800 dark:text-stone-500"
+              class="flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-2xl bg-cream-200/70 text-sm text-stone-400 dark:bg-espresso-800 dark:text-stone-500"
             >
               <i
                 class="pi pi-image text-3xl"
@@ -163,7 +167,7 @@ function goToCatalog(): void {
             <div class="flex flex-wrap gap-2">
               <Tag
                 v-if="groupName"
-                severity="info"
+                severity="warn"
                 :value="groupName"
               />
               <Tag
@@ -172,32 +176,44 @@ function goToCatalog(): void {
               />
             </div>
 
-            <h2 class="mt-5 text-base font-semibold text-stone-900 dark:text-stone-100">
+            <h2 class="mt-5 font-display text-lg font-bold text-stone-900 dark:text-stone-100">
               Про породу
             </h2>
-            <p class="mt-2 leading-relaxed text-stone-600 dark:text-stone-400">
+            <p class="mt-2.5 text-sm leading-7 text-stone-600 sm:text-base dark:text-stone-300">
               {{ breed.description || 'Опис породи відсутній.' }}
             </p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-200/80 bg-brand-50/70 p-4 dark:border-brand-900/60 dark:bg-brand-950/40">
+              <p class="text-sm text-stone-700 dark:text-stone-300">
+                Хочете подарувати дім улюбленцю? Перегляньте тварин, доступних до усиновлення.
+              </p>
+              <Button
+                label="Перейти до тварин"
+                icon="pi pi-heart"
+                size="small"
+                @click="goToPets"
+              />
+            </div>
           </div>
         </div>
 
-        <dl class="mt-8 grid gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2 lg:grid-cols-3 dark:border-stone-800">
+        <dl class="mt-8 grid gap-4 border-t border-cream-200 pt-7 sm:grid-cols-2 lg:grid-cols-3 dark:border-espresso-800">
           <div
             v-for="item in characteristics"
             :key="item.label"
-            class="flex items-start gap-3 rounded-xl bg-stone-50 p-4 dark:bg-stone-800/50"
+            class="flex items-start gap-3.5 rounded-2xl border border-cream-200 bg-cream-100/70 p-4 dark:border-espresso-800 dark:bg-espresso-800/50"
           >
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-700">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-950/80 dark:text-brand-400">
               <i
                 :class="item.icon"
                 aria-hidden="true"
               />
             </div>
             <div>
-              <dt class="text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">
+              <dt class="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                 {{ item.label }}
               </dt>
-              <dd class="mt-0.5 text-base font-semibold text-stone-900 dark:text-stone-100">
+              <dd class="mt-0.5 text-base font-bold text-stone-900 dark:text-stone-100">
                 {{ item.value }}
               </dd>
             </div>

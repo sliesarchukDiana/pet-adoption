@@ -168,7 +168,7 @@ function openAdoptionApplication(pet: Pet): void {
       </template>
     </PageHeader>
 
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream-300/90 bg-cream-50 p-3.5 shadow-xs dark:border-espresso-700 dark:bg-espresso-900">
       <SelectButton
         v-model="statusFilter"
         :options="STATUS_FILTER_OPTIONS"
@@ -176,8 +176,9 @@ function openAdoptionApplication(pet: Pet): void {
         option-value="value"
         :allow-empty="false"
       />
-      <span class="text-sm text-stone-500 dark:text-stone-400">
-        Знайдено: {{ filteredPets.length }}
+      <span class="px-2 text-sm text-stone-600 dark:text-stone-400">
+        Знайдено:
+        <strong class="font-semibold text-stone-900 dark:text-stone-100">{{ filteredPets.length }}</strong>
       </span>
     </div>
 
@@ -189,7 +190,7 @@ function openAdoptionApplication(pet: Pet): void {
 
     <div
       v-else
-      class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
     >
       <PetCard
         v-for="pet in filteredPets"

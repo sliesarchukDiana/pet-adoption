@@ -5,11 +5,46 @@
 
 @theme {
     --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Lora", Georgia, ui-serif, serif;
+
+    --color-brand-50: #fff5ef;
+    --color-brand-100: #ffe7d9;
+    --color-brand-200: #fdccb0;
+    --color-brand-300: #f9a87d;
+    --color-brand-400: #f0824b;
+    --color-brand-500: #df652e;
+    --color-brand-600: #c85220;
+    --color-brand-700: #a63f1a;
+    --color-brand-800: #85331a;
+    --color-brand-900: #6c2b18;
+    --color-brand-950: #3b1409;
+
+    --color-cream-50: #fffdf9;
+    --color-cream-100: #faf5ee;
+    --color-cream-200: #f3eadf;
+    --color-cream-300: #e7ddd0;
+
+    --color-espresso-700: #362d27;
+    --color-espresso-800: #29221d;
+    --color-espresso-900: #211b18;
+    --color-espresso-950: #161210;
 }
 
 body {
     font-family: var(--font-sans), serif;
+    background-color: var(--color-cream-100);
+    color: #27201a;
     -webkit-font-smoothing: antialiased;
+}
+
+.app-dark body {
+    background-color: var(--color-espresso-950);
+    color: #f3eadf;
+}
+
+.p-paginator {
+    background: transparent !important;
+    padding-inline: 0 !important;
 }
 
 .page-enter-active,

@@ -79,69 +79,95 @@ function cancelApplication(id: string): void {
   <section>
     <PageHeader
       title="Заявки на усиновлення"
-      subtitle="Заповніть форму, щоб подати заявку на усиновлення тварини"
+      subtitle="Заповніть форму та відстежуйте статус розгляду ваших заявок"
     />
 
-    <EmptyState
-      v-if="availablePets.length === 0"
-      title="Немає доступних тварин"
-      description="Спочатку додайте тварину зі статусом «Доступна»."
-    />
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <div class="lg:sticky lg:top-24 lg:col-span-5">
+        <EmptyState
+          v-if="availablePets.length === 0"
+          icon="pi pi-heart"
+          title="Немає доступних тварин"
+          description="Спочатку додайте тварину зі статусом «Доступний» на сторінці «Тварини»."
+        />
 
-    <AdoptionApplicationForm
-      v-else
-      :available-pets="availablePets"
-      :initial-pet-id="initialPetId"
-      @submit="createApplication"
-    />
+        <AdoptionApplicationForm
+          v-else
+          :available-pets="availablePets"
+          :initial-pet-id="initialPetId"
+          @submit="createApplication"
+        />
+      </div>
 
-    <div
-      v-if="hasApplications"
-      class="mt-8 space-y-4"
-    >
-      <h2 class="text-xl font-semibold">
-        Мої заявки
-      </h2>
-
-      <article
-        v-for="application in applications"
-        :key="application.id"
-        class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-      >
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-semibold">
-                {{ application.petName }}
-              </h3>
-              <Tag
-                :severity="STATUS_META[application.status].severity"
-                :value="STATUS_META[application.status].label"
-              />
-            </div>
-            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
-              {{ application.applicantName }} · {{ application.email }} · {{ application.phone }}
-            </p>
-            <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
-              {{ application.message }}
-            </p>
-            <time
-              class="mt-2 block text-xs text-stone-500 dark:text-stone-500"
-              :datetime="application.createdAt"
-            >
-              Подано: {{ formatCreatedAt(application.createdAt) }}
-            </time>
-          </div>
-
-          <Button
-            v-if="application.status === 'pending'"
-            label="Скасувати"
-            severity="secondary"
-            outlined
-            @click="cancelApplication(application.id)"
-          />
+      <div class="space-y-4 lg:col-span-7">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+            Мої заявки
+          </h2>
+          <span
+            v-if="hasApplications"
+            class="rounded-full bg-cream-200 px-3 py-0.5 text-xs font-semibold text-stone-700 dark:bg-espresso-800 dark:text-stone-300"
+          >
+            Усього: {{ applications.length }}
+          </span>
         </div>
-      </article>
+
+        <EmptyState
+          v-if="!hasApplications"
+          icon="pi pi-file-edit"
+          title="Заявок поки немає"
+          description="Подайте першу заявку зліва — вона одразу з’явиться у цьому списку."
+        />
+
+        <article
+          v-for="application in applications"
+          :key="application.id"
+          class="rounded-2xl border border-cream-300/90 bg-cream-50 p-5 shadow-xs dark:border-espresso-700 dark:bg-espresso-900"
+        >
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="font-display text-base font-bold text-stone-900 dark:text-stone-100">
+                  {{ application.petName }}
+                </h3>
+                <Tag
+                  :severity="STATUS_META[application.status].severity"
+                  :value="STATUS_META[application.status].label"
+                />
+              </div>
+
+              <p class="mt-2 text-xs font-medium text-stone-600 dark:text-stone-400">
+                {{ application.applicantName }} · {{ application.email }} · {{ application.phone }}
+              </p>
+
+              <p class="mt-3 rounded-xl bg-cream-100/80 p-3 text-sm leading-relaxed text-stone-700 dark:bg-espresso-800/60 dark:text-stone-300">
+                {{ application.message }}
+              </p>
+
+              <time
+                class="mt-3 inline-flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400"
+                :datetime="application.createdAt"
+              >
+                <i
+                  class="pi pi-clock text-[11px]"
+                  aria-hidden="true"
+                />
+                Подано: {{ formatCreatedAt(application.createdAt) }}
+              </time>
+            </div>
+
+            <Button
+              v-if="application.status === 'pending'"
+              label="Скасувати"
+              severity="secondary"
+              outlined
+              size="small"
+              class="shrink-0"
+              @click="cancelApplication(application.id)"
+            />
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 </template>

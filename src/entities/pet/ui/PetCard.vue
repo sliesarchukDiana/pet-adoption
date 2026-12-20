@@ -22,6 +22,7 @@ const GENDER_META: Record<PetGender, { label: string; icon: string }> = {
 
 const statusMeta = computed(() => STATUS_META[props.pet.status])
 const genderMeta = computed(() => GENDER_META[props.pet.gender])
+const petInitial = computed(() => props.pet.name.trim().charAt(0).toUpperCase() || 'П')
 
 const formattedAge = computed(() => {
   const months = props.pet.ageMonths
@@ -37,17 +38,25 @@ const formattedAge = computed(() => {
 
 <template>
   <article
-    class="flex h-full flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-700"
+    class="flex h-full flex-col justify-between rounded-2xl border border-cream-300/90 bg-cream-50 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:border-espresso-700 dark:bg-espresso-900 dark:hover:border-brand-700/70"
   >
     <div>
       <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-semibold leading-snug text-stone-900 dark:text-stone-100">
-            {{ pet.name }}
-          </h2>
-          <p class="mt-0.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-            {{ pet.breedName }}
-          </p>
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-100 font-display text-lg font-bold text-brand-700 dark:bg-brand-950/80 dark:text-brand-300"
+            aria-hidden="true"
+          >
+            {{ petInitial }}
+          </div>
+          <div>
+            <h2 class="font-display text-lg font-bold leading-snug text-stone-900 dark:text-stone-100">
+              {{ pet.name }}
+            </h2>
+            <p class="mt-0.5 text-sm font-medium text-brand-700 dark:text-brand-400">
+              {{ pet.breedName }}
+            </p>
+          </div>
         </div>
 
         <Tag
@@ -56,22 +65,22 @@ const formattedAge = computed(() => {
         />
       </div>
 
-      <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
         {{ pet.description || 'Опис відсутній.' }}
       </p>
 
-      <div class="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500 dark:text-stone-400">
-        <span class="inline-flex items-center gap-1.5">
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-cream-200/80 px-2.5 py-1 text-xs font-medium text-stone-700 dark:bg-espresso-800 dark:text-stone-300">
           <i
-            class="pi pi-calendar text-stone-400 dark:text-stone-500"
+            class="pi pi-calendar text-[11px] text-brand-600 dark:text-brand-400"
             aria-hidden="true"
           />
           {{ formattedAge }}
         </span>
-        <span class="inline-flex items-center gap-1.5">
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-cream-200/80 px-2.5 py-1 text-xs font-medium text-stone-700 dark:bg-espresso-800 dark:text-stone-300">
           <i
             :class="genderMeta.icon"
-            class="text-stone-400 dark:text-stone-500"
+            class="text-[11px] text-brand-600 dark:text-brand-400"
             aria-hidden="true"
           />
           {{ genderMeta.label }}
@@ -81,7 +90,7 @@ const formattedAge = computed(() => {
 
     <div
       v-if="$slots.actions"
-      class="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 pt-3 dark:border-stone-800"
+      class="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-cream-200 pt-3.5 dark:border-espresso-800"
     >
       <slot
         name="actions"
