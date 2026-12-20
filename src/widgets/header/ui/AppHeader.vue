@@ -45,40 +45,43 @@ function toggleMobileMenu(): void {
 
 <template>
   <header
-    class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-xs dark:border-stone-800 dark:bg-stone-900/95"
+    class="sticky top-0 z-30 border-b border-cream-300/90 bg-cream-50/90 backdrop-blur-md dark:border-espresso-700/90 dark:bg-espresso-900/90"
   >
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
       <RouterLink
         to="/"
-        class="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100"
+        class="group flex items-center gap-2.5 text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100"
       >
-        <i
-          class="pi pi-paw text-emerald-600 dark:text-emerald-400"
+        <img
+          src="/favicon.svg"
+          alt="icon"
           aria-hidden="true"
-        />
-        <span>Pet Adoption</span>
+          class="h-9 w-9 rounded-xl shadow-xs transition-transform duration-200 group-hover:scale-105"
+        >
+        <span class="font-display text-xl">Pet Adoption</span>
       </RouterLink>
 
       <nav
         aria-label="Основна навігація"
-        class="hidden items-center gap-1 md:flex"
+        class="hidden items-center gap-1 rounded-full border border-cream-300/80 bg-cream-100/80 p-1 md:flex dark:border-espresso-700 dark:bg-espresso-950/70"
       >
         <RouterLink
           v-for="item in NAV_ITEMS"
           :key="item.name"
           :to="item.to"
-          class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-          exact-active-class="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+          class="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-cream-200/80 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-espresso-800 dark:hover:text-stone-100"
+          exact-active-class="bg-brand-600! text-cream-50! shadow-xs dark:bg-brand-500! dark:text-espresso-950!"
         >
           <i
             :class="item.icon"
+            class="text-xs"
             aria-hidden="true"
           />
           <span>{{ item.label }}</span>
           <Badge
             v-if="item.showBadge && favoritesCount > 0"
             :value="favoritesCount"
-            severity="success"
+            severity="contrast"
           />
         </RouterLink>
       </nav>
@@ -103,7 +106,7 @@ function toggleMobileMenu(): void {
       v-if="isMobileMenuOpen"
       id="mobile-navigation"
       aria-label="Мобільна навігація"
-      class="border-t border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900"
+      class="border-t border-cream-300 bg-cream-50 px-4 py-3 md:hidden dark:border-espresso-700 dark:bg-espresso-900"
     >
       <ul class="flex flex-col gap-1">
         <li
@@ -112,10 +115,10 @@ function toggleMobileMenu(): void {
         >
           <RouterLink
             :to="item.to"
-            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
-            exact-active-class="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+            class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-cream-200/70 dark:text-stone-200 dark:hover:bg-espresso-800"
+            exact-active-class="bg-brand-100 text-brand-800 dark:bg-brand-950/80 dark:text-brand-300"
           >
-            <span class="flex items-center gap-2">
+            <span class="flex items-center gap-2.5">
               <i
                 :class="item.icon"
                 aria-hidden="true"
@@ -125,7 +128,6 @@ function toggleMobileMenu(): void {
             <Badge
               v-if="item.showBadge && favoritesCount > 0"
               :value="favoritesCount"
-              severity="success"
             />
           </RouterLink>
         </li>
