@@ -6,7 +6,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { useForm } from 'vee-validate'
 import { computed, onMounted, watch } from 'vue'
-import { breedRepository, type PaginatedBreeds } from '@/entities/breed'
+import { breedRepository, type Breed } from '@/entities/breed'
 import type { CreatePetPayload, Pet, PetGender, PetStatus } from '@/entities/pet'
 import { useAsyncState } from '@/shared/lib'
 import { petFormSchema, type PetFormValues } from '../model/schema'
@@ -42,14 +42,14 @@ const {
   loading: breedsLoading,
   error: breedsError,
   execute: loadBreeds,
-} = useAsyncState<PaginatedBreeds, []>(() => breedRepository.getBreeds(1, 100))
+} = useAsyncState<Breed[]>(() => breedRepository.getAllBreeds())
 
 onMounted(() => {
   void loadBreeds()
 })
 
 const breedOptions = computed(() => {
-  const options = (breedsData.value?.items ?? []).map((breed) => ({
+  const options = (breedsData.value ?? []).map((breed) => ({
     label: breed.name,
     value: breed.id,
   }))
