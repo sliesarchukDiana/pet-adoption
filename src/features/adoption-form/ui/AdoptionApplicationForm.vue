@@ -5,7 +5,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
 import { z } from 'zod'
 import type { Pet } from '@/entities/pet'
 import type { CreateApplicationPayload } from '@/entities/application'
@@ -73,6 +73,10 @@ const [message] = defineField('message')
 
 watch(() => meta.value.dirty, (dirty) => {
   adoptionFormDirty.value = dirty
+})
+
+onBeforeUnmount(() => {
+  adoptionFormDirty.value = false
 })
 
 const submit = handleSubmit(async (formValues) => {

@@ -24,6 +24,8 @@ const searchInput = ref(String(route.query.search ?? ''))
 const selectedGroup = ref(String(route.query.group ?? ''))
 const selectedSort = ref(String(route.query.sort ?? ''))
 const groups = ref<BreedGroup[]>([])
+const groupsLoading = ref(false)
+const groupsError = ref(false)
 
 const groupOptions = computed(() => [
   { label: 'Усі групи', value: '' },
@@ -174,16 +176,22 @@ watch(() => route.query.sort, (value) => {
 })
 
 async function loadGroups(): Promise<void> {
+  groupsLoading.value = true
+  groupsError.value = false
+
   try {
     groups.value = await groupRepository.getGroups()
   } catch {
     groups.value = []
+    groupsError.value = true
     toast.add({
       severity: 'error',
       summary: 'Не вдалося завантажити групи',
-      detail: 'Спробуйте оновити сторінку ще раз.',
+      detail: 'Спробуйте завантажити групи ще раз.',
       life: 4000,
     })
+  } finally {
+    groupsLoading.value = false
   }
 }
 
@@ -291,7 +299,26 @@ onMounted(() => {
             :options="groupOptions"
             option-label="label"
             option-value="value"
+            :loading="groupsLoading"
           />
+          <div
+            v-if="groupsError"
+            class="mt-1.5 flex items-center justify-between gap-2"
+            role="alert"
+          >
+            <small class="text-xs text-amber-600 dark:text-amber-400">
+              Не вдалося завантажити групи.
+            </small>
+            <Button
+              type="button"
+              label="Повторити"
+              icon="pi pi-refresh"
+              severity="secondary"
+              text
+              size="small"
+              @click="loadGroups"
+            />
+          </div>
         </div>
 
         <div>
