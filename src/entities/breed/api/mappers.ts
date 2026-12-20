@@ -1,5 +1,5 @@
-import type { Breed, PaginationMeta } from '../model/types'
-import type { BreedDto, PaginationDto } from './dto'
+import type { Breed } from '../model/types'
+import type { BreedDto } from './dto'
 
 export function mapBreedDtoToModel(dto: BreedDto): Breed {
     const { attributes, relationships } = dto
@@ -23,27 +23,5 @@ export function mapBreedDtoToModel(dto: BreedDto): Breed {
         },
         hypoallergenic: attributes.hypoallergenic,
         groupId: relationships?.group?.data?.id ?? null,
-    }
-}
-
-export function mapPaginationDtoToMeta(
-    dto: PaginationDto | undefined,
-    fallbackPage: number,
-    fallbackCount: number,
-): PaginationMeta {
-    if (!dto) {
-        return {
-            currentPage: fallbackPage,
-            totalPages: 1,
-            totalRecords: fallbackCount,
-            nextPage: null,
-        }
-    }
-
-    return {
-        currentPage: dto.current,
-        totalPages: dto.last,
-        totalRecords: dto.records,
-        nextPage: dto.next ?? null,
     }
 }

@@ -14,15 +14,3 @@ export interface Breed {
     hypoallergenic: boolean
     groupId: string | null
 }
-
-export interface PaginationMeta {
-    currentPage: number
-    totalPages: number
-    totalRecords: number
-    nextPage: number | null
-}
-
-export interface PaginatedBreeds {
-    items: Breed[]
-    pagination: PaginationMeta
-}
