@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
-import Select from 'primevue/select'
-import Textarea from 'primevue/textarea'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { computed, onUnmounted, watch } from 'vue'
+import { watch } from 'vue'
 import { z } from 'zod'
 import type { Pet } from '@/entities/pet'
 import type { CreateApplicationPayload } from '@/entities/application'
@@ -37,7 +35,7 @@ const schema = z.object({
     message: z.string().trim().min(10, 'Опишіть умови майбутнього утримання'),
 })
 
-const { errors, defineField, handleSubmit, isSubmitting, meta, resetForm } = useForm<AdoptionFormValues>({
+const { errors, values, defineField, handleSubmit, isSubmitting, resetForm } = useForm<AdoptionFormValues>({
     validationSchema: toTypedSchema(schema),
     initialValues: {
         petId: props.availablePets[0]?.id ?? '',
@@ -54,18 +52,9 @@ const [email, emailAttrs] = defineField('email')
 const [phone, phoneAttrs] = defineField('phone')
 const [message, messageAttrs] = defineField('message')
 
-const petOptions = computed(() => props.availablePets.map((pet) => ({
-    label: `${pet.name} — ${pet.breedName}`,
-    value: pet.id,
-})))
-
-watch(() => meta.value.dirty, (isDirty) => {
-    adoptionFormDirty.value = isDirty
-}, { immediate: true })
-
-onUnmounted(() => {
-    adoptionFormDirty.value = false
-})
+watch(values, () => {
+    adoptionFormDirty.value = true
+}, { deep: true })
 
 const submit = handleSubmit(async (formValues) => {
     const pet = props.availablePets.find((item) => item.id === formValues.petId)
@@ -77,6 +66,7 @@ const submit = handleSubmit(async (formValues) => {
         ...formValues,
         petName: pet.name,
     })
+    adoptionFormDirty.value = false
     resetForm()
     await Promise.resolve()
 })
@@ -84,7 +74,7 @@ const submit = handleSubmit(async (formValues) => {
 
 <template>
   <form
-    class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+    class="space-y-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
     @submit.prevent="submit"
   >
     <div>
@@ -94,16 +84,26 @@ const submit = handleSubmit(async (formValues) => {
       >
         Тварина
       </label>
-      <Select
+      <select
         id="application-pet"
         v-model="petId"
         v-bind="petIdAttrs"
-        :options="petOptions"
-        option-label="label"
-        option-value="value"
-        placeholder="Оберіть тварину"
-        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
-      />
+        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
+      >
+        <option
+          value=""
+          disabled
+        >
+          Оберіть тварину
+        </option>
+        <option
+          v-for="pet in availablePets"
+          :key="pet.id"
+          :value="pet.id"
+        >
+          {{ pet.name }} — {{ pet.breedName }}
+        </option>
+      </select>
       <small
         v-if="errors.petId"
         class="text-red-500"
@@ -178,12 +178,12 @@ const submit = handleSubmit(async (formValues) => {
       >
         Повідомлення
       </label>
-      <Textarea
+      <textarea
         id="application-message"
         v-model="message"
         v-bind="messageAttrs"
         rows="4"
-        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
       />
       <small
         v-if="errors.message"

@@ -14,19 +14,19 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <div
-    class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900"
+    class="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center dark:border-stone-700 dark:bg-stone-900"
   >
     <i
       :class="icon"
-      class="mb-4 text-4xl text-slate-400 dark:text-slate-500"
+      class="mb-4 text-4xl text-stone-400 dark:text-stone-500"
       aria-hidden="true"
     />
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+    <h2 class="text-lg font-semibold text-stone-900 dark:text-stone-100">
       {{ title }}
     </h2>
     <p
       v-if="description"
-      class="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400"
+      class="mt-1 max-w-md text-sm text-stone-600 dark:text-stone-400"
     >
       {{ description }}
     </p>

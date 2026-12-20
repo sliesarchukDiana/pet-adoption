@@ -3,6 +3,8 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Paginator from 'primevue/paginator'
 import Select from 'primevue/select'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { breedRepository, BreedCard, type Breed } from '@/entities/breed'
@@ -205,70 +207,75 @@ onMounted(() => {
       subtitle="Перегляньте доступні породи собак"
     />
 
-    <div class="mb-6 grid gap-4 md:grid-cols-3">
-      <div>
-        <label
-          class="mb-2 block text-sm font-medium"
-          for="breed-search"
-        >
-          Пошук за назвою
-        </label>
-        <InputText
-          id="breed-search"
-          v-model="searchInput"
-          class="w-full"
-          placeholder="Введіть назву породи"
-        />
+    <div class="mb-6 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+      <div class="grid gap-4 md:grid-cols-3">
+        <div>
+          <label
+            class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+            for="breed-search"
+          >
+            Пошук за назвою
+          </label>
+          <IconField>
+            <InputIcon class="pi pi-search" />
+            <InputText
+              id="breed-search"
+              v-model="searchInput"
+              class="w-full"
+              placeholder="Наприклад, Golden Retriever"
+            />
+          </IconField>
+        </div>
+
+        <div>
+          <label
+            class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+            for="breed-group"
+          >
+            Група порід
+          </label>
+          <Select
+            id="breed-group"
+            v-model="selectedGroup"
+            class="w-full"
+            :options="groupOptions"
+            option-label="label"
+            option-value="value"
+          />
+        </div>
+
+        <div>
+          <label
+            class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400"
+            for="breed-sort"
+          >
+            Сортування
+          </label>
+          <Select
+            id="breed-sort"
+            v-model="selectedSort"
+            class="w-full"
+            :options="sortOptions"
+            option-label="label"
+            option-value="value"
+          />
+        </div>
       </div>
 
-      <div>
-        <label
-          class="mb-2 block text-sm font-medium"
-          for="breed-group"
-        >
-          Група порід
-        </label>
-        <Select
-          id="breed-group"
-          v-model="selectedGroup"
-          class="w-full"
-          :options="groupOptions"
-          option-label="label"
-          option-value="value"
+      <div class="mt-4 flex items-center justify-between gap-4 border-t border-stone-100 pt-3 dark:border-stone-800">
+        <p class="text-sm text-stone-500 dark:text-stone-400">
+          Знайдено порід: <strong class="font-semibold text-stone-800 dark:text-stone-200">{{ filteredBreeds.length }}</strong>
+        </p>
+        <Button
+          v-if="hasActiveFilters"
+          label="Скинути фільтри"
+          icon="pi pi-filter-slash"
+          severity="secondary"
+          text
+          size="small"
+          @click="resetFilters"
         />
       </div>
-
-      <div>
-        <label
-          class="mb-2 block text-sm font-medium"
-          for="breed-sort"
-        >
-          Сортування
-        </label>
-        <Select
-          id="breed-sort"
-          v-model="selectedSort"
-          class="w-full"
-          :options="sortOptions"
-          option-label="label"
-          option-value="value"
-        />
-      </div>
-    </div>
-
-    <div class="mb-6 flex items-center justify-between gap-4">
-      <p class="text-sm text-slate-500 dark:text-slate-400">
-        Знайдено порід: {{ filteredBreeds.length }}
-      </p>
-      <Button
-        v-if="hasActiveFilters"
-        label="Скинути фільтри"
-        icon="pi pi-filter-slash"
-        severity="secondary"
-        text
-        size="small"
-        @click="resetFilters"
-      />
     </div>
 
     <AsyncStateWrapper

@@ -29,10 +29,10 @@ const emit = defineEmits<{
       class="pi pi-exclamation-triangle mb-3 text-3xl text-red-500 dark:text-red-400"
       aria-hidden="true"
     />
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+    <h2 class="text-lg font-semibold text-stone-900 dark:text-stone-100">
       {{ title }}
     </h2>
-    <p class="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-300">
+    <p class="mt-1 max-w-md text-sm text-stone-600 dark:text-stone-300">
       {{ message }}
     </p>
     <Button

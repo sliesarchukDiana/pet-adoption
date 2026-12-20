@@ -64,22 +64,27 @@ const characteristics = computed(() => {
     {
       label: 'Тривалість життя',
       value: `${breed.value.lifeSpan.min}–${breed.value.lifeSpan.max} р.`,
+      icon: 'pi pi-clock',
     },
     {
       label: 'Вага (самці)',
       value: `${breed.value.maleWeight.min}–${breed.value.maleWeight.max} кг`,
+      icon: 'pi pi-mars',
     },
     {
       label: 'Вага (самки)',
       value: `${breed.value.femaleWeight.min}–${breed.value.femaleWeight.max} кг`,
+      icon: 'pi pi-venus',
     },
     {
       label: 'Гіпоалергенність',
       value: breed.value.hypoallergenic ? 'Так' : 'Ні',
+      icon: 'pi pi-shield',
     },
     {
       label: 'Група',
       value: groupName.value ?? 'Не вказано',
+      icon: 'pi pi-tag',
     },
   ]
 })
@@ -122,64 +127,80 @@ function goToCatalog(): void {
     >
       <article
         v-if="breed"
-        class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+        class="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-stone-900"
       >
-        <div
-          v-if="!imageError"
-          class="relative mb-6 h-72 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
-        >
-          <div
-            aria-hidden="true"
-            class="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-md"
-            :style="{ backgroundImage: `url(${breed.imageUrl})` }"
-          />
-          <img
-            class="relative z-10 h-full w-full object-contain"
-            :src="breed.imageUrl"
-            :alt="`Фото породи ${breed.name}`"
-            @error="imageError = true"
-          >
-        </div>
-        <div
-          v-else
-          class="mb-6 flex h-72 items-center justify-center rounded-lg bg-slate-100 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-        >
-          Фото породи недоступне
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div class="lg:col-span-5">
+            <div
+              v-if="!imageError"
+              class="relative aspect-4/3 overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800"
+            >
+              <div
+                aria-hidden="true"
+                class="absolute inset-0 scale-110 bg-cover bg-center opacity-45 blur-md"
+                :style="{ backgroundImage: `url(${breed.imageUrl})` }"
+              />
+              <img
+                class="relative z-10 h-full w-full object-contain"
+                :src="breed.imageUrl"
+                :alt="`Фото породи ${breed.name}`"
+                @error="imageError = true"
+              >
+            </div>
+            <div
+              v-else
+              class="flex aspect-4/3 flex-col items-center justify-center gap-2 rounded-xl bg-stone-100 text-sm text-stone-400 dark:bg-stone-800 dark:text-stone-500"
+            >
+              <i
+                class="pi pi-image text-3xl"
+                aria-hidden="true"
+              />
+              <span>Фото породи недоступне</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="flex flex-wrap gap-2">
+              <Tag
+                v-if="groupName"
+                severity="info"
+                :value="groupName"
+              />
+              <Tag
+                :severity="breed.hypoallergenic ? 'success' : 'secondary'"
+                :value="breed.hypoallergenic ? 'Гіпоалергенна' : 'Не гіпоалергенна'"
+              />
+            </div>
+
+            <h2 class="mt-5 text-base font-semibold text-stone-900 dark:text-stone-100">
+              Про породу
+            </h2>
+            <p class="mt-2 leading-relaxed text-stone-600 dark:text-stone-400">
+              {{ breed.description || 'Опис породи відсутній.' }}
+            </p>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <Tag
-            v-if="groupName"
-            severity="info"
-            :value="groupName"
-          />
-          <Tag
-            :severity="breed.hypoallergenic ? 'success' : 'secondary'"
-            :value="breed.hypoallergenic ? 'Гіпоалергенна' : 'Не гіпоалергенна'"
-          />
-        </div>
-
-        <div class="mt-5">
-          <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Опис
-          </h2>
-          <p class="mt-2 leading-relaxed text-slate-600 dark:text-slate-400">
-            {{ breed.description || 'Опис породи відсутній.' }}
-          </p>
-        </div>
-
-        <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800">
+        <dl class="mt-8 grid gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2 lg:grid-cols-3 dark:border-stone-800">
           <div
             v-for="item in characteristics"
             :key="item.label"
-            class="rounded-lg bg-slate-50 p-4 dark:bg-slate-800/50"
+            class="flex items-start gap-3 rounded-xl bg-stone-50 p-4 dark:bg-stone-800/50"
           >
-            <dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {{ item.label }}
-            </dt>
-            <dd class="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-              {{ item.value }}
-            </dd>
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-700">
+              <i
+                :class="item.icon"
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                {{ item.label }}
+              </dt>
+              <dd class="mt-0.5 text-base font-semibold text-stone-900 dark:text-stone-100">
+                {{ item.value }}
+              </dd>
+            </div>
           </div>
         </dl>
       </article>

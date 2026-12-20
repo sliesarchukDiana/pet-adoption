@@ -83,7 +83,7 @@ function cancelApplication(id: string): void {
       <article
         v-for="application in applications"
         :key="application.id"
-        class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+        class="rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
       >
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
@@ -96,7 +96,7 @@ function cancelApplication(id: string): void {
                 :value="STATUS_META[application.status].label"
               />
             </div>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
               {{ application.applicantName }} · {{ application.email }}
             </p>
           </div>
