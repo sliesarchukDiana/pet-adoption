@@ -1,11 +1,50 @@
 <script setup lang="ts">
 import Toast from 'primevue/toast'
 import { storeToRefs } from 'pinia'
+import { watch } from 'vue'
+import {
+  useApplicationStore,
+  type AdoptionApplication,
+  type ApplicationStatus,
+} from '@/entities/application'
+import { usePetStore, type PetStatus } from '@/entities/pet'
 import { useFavoritesStore } from '@/features/toggle-favorite'
 import { AppHeader } from '@/widgets/header'
 
+const PET_STATUS_BY_APPLICATION_STATUS: Record<ApplicationStatus, PetStatus> = {
+  pending: 'reserved',
+  approved: 'adopted',
+  rejected: 'available',
+  cancelled: 'available',
+}
+
 const favoritesStore = useFavoritesStore()
 const { count } = storeToRefs(favoritesStore)
+
+const applicationStore = useApplicationStore()
+const petStore = usePetStore()
+
+watch(
+  () => applicationStore.applications,
+  (applications) => {
+    const latestByPet = new Map<string, AdoptionApplication>()
+
+    applications.forEach((application) => {
+      if (!latestByPet.has(application.petId)) {
+        latestByPet.set(application.petId, application)
+      }
+    })
+
+    latestByPet.forEach((application, petId) => {
+      const targetStatus = PET_STATUS_BY_APPLICATION_STATUS[application.status]
+      const currentPet = petStore.getPetById(petId)
+      if (currentPet && currentPet.status !== targetStatus) {
+        petStore.updateStatus(petId, targetStatus)
+      }
+    })
+  },
+  { deep: true, immediate: true },
+)
 </script>
 
 <template>
