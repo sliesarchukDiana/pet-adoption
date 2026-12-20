@@ -58,6 +58,12 @@ export const useApplicationStore = defineStore(
             reviewTimers.set(id, timerId)
         }
 
+        function restorePendingReviewTimers(): void {
+            applications.value
+                .filter((application) => application.status === 'pending')
+                .forEach((application) => scheduleStatusUpdate(application.id))
+        }
+
         function addApplication(payload: CreateApplicationPayload): AdoptionApplication {
             const application: AdoptionApplication = {
                 ...payload,
@@ -87,9 +93,14 @@ export const useApplicationStore = defineStore(
             activeApplications,
             addApplication,
             cancelApplication,
+            restorePendingReviewTimers,
         }
     },
     {
-        persist: true,
+        persist: {
+            afterHydrate: ({ store }) => {
+                store.restorePendingReviewTimers()
+            },
+        },
     },
 )
