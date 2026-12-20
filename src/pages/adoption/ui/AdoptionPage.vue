@@ -4,6 +4,7 @@ import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   useApplicationStore,
   type ApplicationStatus,
@@ -24,21 +25,42 @@ const STATUS_META: Record<
 }
 
 const toast = useToast()
+const route = useRoute()
 const petStore = usePetStore()
 const applicationStore = useApplicationStore()
 const { availablePets } = storeToRefs(petStore)
 const { applications } = storeToRefs(applicationStore)
 
 const hasApplications = computed(() => applications.value.length > 0)
+const initialPetId = computed(() => String(route.query.petId ?? ''))
+const dateFormatter = new Intl.DateTimeFormat('uk-UA', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
 
 function createApplication(payload: CreateApplicationPayload): void {
-  applicationStore.addApplication(payload)
+  const application = applicationStore.addApplication(payload)
+  if (!application) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Заявку вже подано',
+      detail: 'Для цієї тварини вже є активна заявка.',
+      life: 4000,
+    })
+    return
+  }
+
   toast.add({
     severity: 'success',
     summary: 'Заявку подано',
     detail: `Заявка на ${payload.petName} успішно збережена.`,
     life: 3000,
   })
+}
+
+function formatCreatedAt(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
 
 function cancelApplication(id: string): void {
@@ -69,6 +91,7 @@ function cancelApplication(id: string): void {
     <AdoptionApplicationForm
       v-else
       :available-pets="availablePets"
+      :initial-pet-id="initialPetId"
       @submit="createApplication"
     />
 
@@ -97,8 +120,17 @@ function cancelApplication(id: string): void {
               />
             </div>
             <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">
-              {{ application.applicantName }} · {{ application.email }}
+              {{ application.applicantName }} · {{ application.email }} · {{ application.phone }}
             </p>
+            <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
+              {{ application.message }}
+            </p>
+            <time
+              class="mt-2 block text-xs text-stone-500 dark:text-stone-500"
+              :datetime="application.createdAt"
+            >
+              Подано: {{ formatCreatedAt(application.createdAt) }}
+            </time>
           </div>
 
           <Button

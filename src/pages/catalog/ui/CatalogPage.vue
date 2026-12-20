@@ -5,6 +5,7 @@ import Paginator from 'primevue/paginator'
 import Select from 'primevue/select'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
+import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { breedRepository, BreedCard, type Breed } from '@/entities/breed'
@@ -17,6 +18,7 @@ const PAGE_SIZE = 12
 
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 const searchInput = ref(String(route.query.search ?? ''))
 const selectedGroup = ref(String(route.query.group ?? ''))
@@ -98,7 +100,7 @@ const pagination = computed(() => {
 
 const isEmpty = computed(() => !loading.value && !error.value && filteredBreeds.value.length === 0)
 const hasActiveFilters = computed(() => Boolean(
-    route.query.search || route.query.group || route.query.sort || route.query.page,
+    route.query.search || route.query.group || route.query.sort || Number(route.query.page) > 1,
 ))
 
 watch([totalPages, () => data.value], () => {
@@ -176,6 +178,12 @@ async function loadGroups(): Promise<void> {
         groups.value = await groupRepository.getGroups()
     } catch {
         groups.value = []
+        toast.add({
+            severity: 'error',
+            summary: 'Не вдалося завантажити групи',
+            detail: 'Спробуйте оновити сторінку ще раз.',
+            life: 4000,
+        })
     }
 }
 
