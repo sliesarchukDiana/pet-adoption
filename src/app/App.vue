@@ -4,7 +4,6 @@ import { storeToRefs } from 'pinia'
 import { watch } from 'vue'
 import {
   useApplicationStore,
-  type AdoptionApplication,
   type ApplicationStatus,
 } from '@/entities/application'
 import { usePetStore, type PetStatus } from '@/entities/pet'
@@ -24,26 +23,30 @@ const { count } = storeToRefs(favoritesStore)
 const applicationStore = useApplicationStore()
 const petStore = usePetStore()
 
+const previousStatuses = new Map<string, ApplicationStatus>(
+  applicationStore.applications.map((application) => [application.id, application.status]),
+)
+
 watch(
   () => applicationStore.applications,
   (applications) => {
-    const latestByPet = new Map<string, AdoptionApplication>()
-
     applications.forEach((application) => {
-      if (!latestByPet.has(application.petId)) {
-        latestByPet.set(application.petId, application)
+      const previousStatus = previousStatuses.get(application.id)
+      if (previousStatus !== application.status) {
+        const targetStatus = PET_STATUS_BY_APPLICATION_STATUS[application.status]
+        const currentPet = petStore.getPetById(application.petId)
+        if (currentPet && currentPet.status !== targetStatus) {
+          petStore.updateStatus(application.petId, targetStatus)
+        }
       }
     })
 
-    latestByPet.forEach((application, petId) => {
-      const targetStatus = PET_STATUS_BY_APPLICATION_STATUS[application.status]
-      const currentPet = petStore.getPetById(petId)
-      if (currentPet && currentPet.status !== targetStatus) {
-        petStore.updateStatus(petId, targetStatus)
-      }
+    previousStatuses.clear()
+    applications.forEach((application) => {
+      previousStatuses.set(application.id, application.status)
     })
   },
-  { deep: true, immediate: true },
+  { deep: true },
 )
 </script>
 
