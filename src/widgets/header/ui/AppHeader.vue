@@ -45,12 +45,12 @@ function toggleMobileMenu(): void {
 
 <template>
   <header
-    class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95"
+    class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-xs dark:border-stone-800 dark:bg-stone-900/95"
   >
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
       <RouterLink
         to="/"
-        class="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100"
+        class="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100"
       >
         <i
           class="pi pi-paw text-emerald-600 dark:text-emerald-400"
@@ -67,7 +67,7 @@ function toggleMobileMenu(): void {
           v-for="item in NAV_ITEMS"
           :key="item.name"
           :to="item.to"
-          class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100"
           exact-active-class="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
           <i
@@ -103,7 +103,7 @@ function toggleMobileMenu(): void {
       v-if="isMobileMenuOpen"
       id="mobile-navigation"
       aria-label="Мобільна навігація"
-      class="border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-slate-900"
+      class="border-t border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900"
     >
       <ul class="flex flex-col gap-1">
         <li
@@ -112,7 +112,7 @@ function toggleMobileMenu(): void {
         >
           <RouterLink
             :to="item.to"
-            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
             exact-active-class="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             <span class="flex items-center gap-2">

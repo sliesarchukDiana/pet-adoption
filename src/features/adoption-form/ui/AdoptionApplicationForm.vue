@@ -74,7 +74,7 @@ const submit = handleSubmit(async (formValues) => {
 
 <template>
   <form
-    class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+    class="space-y-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
     @submit.prevent="submit"
   >
     <div>
@@ -88,7 +88,7 @@ const submit = handleSubmit(async (formValues) => {
         id="application-pet"
         v-model="petId"
         v-bind="petIdAttrs"
-        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
       >
         <option
           value=""
@@ -183,7 +183,7 @@ const submit = handleSubmit(async (formValues) => {
         v-model="message"
         v-bind="messageAttrs"
         rows="4"
-        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+        class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
       />
       <small
         v-if="errors.message"

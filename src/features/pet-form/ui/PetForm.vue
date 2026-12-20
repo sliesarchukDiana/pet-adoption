@@ -138,7 +138,7 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label
         for="pet-name"
-        class="text-sm font-medium text-slate-700 dark:text-slate-200"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
       >
         Ім’я тварини
       </label>
@@ -160,7 +160,7 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label
         for="pet-breed"
-        class="text-sm font-medium text-slate-700 dark:text-slate-200"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
       >
         Порода
       </label>
@@ -194,7 +194,7 @@ const onSubmit = handleSubmit((values) => {
       <div class="flex flex-col gap-1.5">
         <label
           for="pet-age"
-          class="text-sm font-medium text-slate-700 dark:text-slate-200"
+          class="text-sm font-medium text-stone-700 dark:text-stone-200"
         >
           Вік (місяців)
         </label>
@@ -218,7 +218,7 @@ const onSubmit = handleSubmit((values) => {
       <div class="flex flex-col gap-1.5">
         <label
           for="pet-gender"
-          class="text-sm font-medium text-slate-700 dark:text-slate-200"
+          class="text-sm font-medium text-stone-700 dark:text-stone-200"
         >
           Стать
         </label>
@@ -242,7 +242,7 @@ const onSubmit = handleSubmit((values) => {
       <div class="flex flex-col gap-1.5">
         <label
           for="pet-status"
-          class="text-sm font-medium text-slate-700 dark:text-slate-200"
+          class="text-sm font-medium text-stone-700 dark:text-stone-200"
         >
           Статус
         </label>
@@ -267,7 +267,7 @@ const onSubmit = handleSubmit((values) => {
     <div class="flex flex-col gap-1.5">
       <label
         for="pet-description"
-        class="text-sm font-medium text-slate-700 dark:text-slate-200"
+        class="text-sm font-medium text-stone-700 dark:text-stone-200"
       >
         Опис
       </label>
@@ -287,7 +287,7 @@ const onSubmit = handleSubmit((values) => {
       </small>
     </div>
 
-    <div class="mt-2 flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+    <div class="mt-2 flex justify-end gap-2 border-t border-stone-100 pt-4 dark:border-stone-800">
       <Button
         type="button"
         label="Скасувати"

@@ -10,12 +10,12 @@ defineProps<Props>()
 <template>
   <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
+      <h1 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
         {{ title }}
       </h1>
       <p
         v-if="subtitle"
-        class="mt-1 text-sm text-slate-600 dark:text-slate-400"
+        class="mt-1 text-sm text-stone-600 dark:text-stone-400"
       >
         {{ subtitle }}
       </p>

@@ -140,7 +140,7 @@ function confirmDelete(): void {
         option-value="value"
         :allow-empty="false"
       />
-      <span class="text-sm text-slate-500 dark:text-slate-400">
+      <span class="text-sm text-stone-500 dark:text-stone-400">
         Знайдено: {{ filteredPets.length }}
       </span>
     </div>
@@ -202,9 +202,9 @@ function confirmDelete(): void {
       modal
       class="w-full max-w-md"
     >
-      <p class="text-sm text-slate-600 dark:text-slate-300">
+      <p class="text-sm text-stone-600 dark:text-stone-300">
         Ви впевнені, що хочете видалити оголошення для
-        <strong class="font-semibold text-slate-900 dark:text-slate-100">
+        <strong class="font-semibold text-stone-900 dark:text-stone-100">
           {{ petToDelete?.name }}
         </strong>?
       </p>
