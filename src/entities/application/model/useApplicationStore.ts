@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { usePetStore, type PetStatus } from '@/entities/pet'
 import type { AdoptionApplication, ApplicationStatus, CreateApplicationPayload } from './types'
 
 const MIN_REVIEW_DELAY_MS = 5000
@@ -25,19 +24,11 @@ function getReviewDecision(): Extract<ApplicationStatus, 'approved' | 'rejected'
     return Math.random() < 0.5 ? 'approved' : 'rejected'
 }
 
-const PET_STATUS_BY_APPLICATION_STATUS: Record<ApplicationStatus, PetStatus> = {
-    pending: 'reserved',
-    approved: 'adopted',
-    rejected: 'available',
-    cancelled: 'available',
-}
-
 export const useApplicationStore = defineStore(
     'application',
     () => {
         const applications = ref<AdoptionApplication[]>([])
         const reviewTimers = new Map<string, ReturnType<typeof globalThis.setTimeout>>()
-        const petStore = usePetStore()
 
         const activeApplications = computed(() =>
             applications.value.filter((application) => application.status === 'pending'),
@@ -68,29 +59,9 @@ export const useApplicationStore = defineStore(
         }
 
         function restorePendingReviewTimers(): void {
-            syncPetStatuses()
             applications.value
                 .filter((application) => application.status === 'pending')
                 .forEach((application) => scheduleStatusUpdate(application.id))
-        }
-
-        function syncPetStatus(application: Pick<AdoptionApplication, 'petId' | 'status'>): void {
-            petStore.updateStatus(
-                application.petId,
-                PET_STATUS_BY_APPLICATION_STATUS[application.status],
-            )
-        }
-
-        function syncPetStatuses(): void {
-            const latestApplications = new Map<string, AdoptionApplication>()
-
-            applications.value.forEach((application) => {
-                if (!latestApplications.has(application.petId)) {
-                    latestApplications.set(application.petId, application)
-                }
-            })
-
-            latestApplications.forEach(syncPetStatus)
         }
 
         function setApplicationStatus(id: string, status: ApplicationStatus): boolean {
@@ -100,7 +71,6 @@ export const useApplicationStore = defineStore(
             }
 
             application.status = status
-            syncPetStatus(application)
             return true
         }
 
@@ -121,7 +91,6 @@ export const useApplicationStore = defineStore(
             }
 
             applications.value = [application, ...applications.value]
-            syncPetStatus(application)
             scheduleStatusUpdate(application.id)
             return application
         }
